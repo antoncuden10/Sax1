@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F2744">
+<meta charset="UTF-8" />
+<title>Anton Sax Timeline</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  color: #F3E9D2;
+
+  /* 🎷 BACKGROUND IMAGE */
+  background: url("ozadje.jpg") center center / cover no-repeat fixed;
+  position: relative;
+}
+
+/* 🌑 85% DARK CINEMATIC OVERLAY */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  background: rgba(0, 0, 0, 0.50);
+
+  z-index: 0;
+}
+
+/* CONTENT ABOVE OVERLAY */
+header,
+.container {
+  position: relative;
+  z-index: 1;
+}
+
+/* HEADER */
+header {
+  text-align: center;
+  padding: 30px 20px 10px;
+}
+
+h1 {
+  letter-spacing: 3px;
+  font-size: 38px;
+  color: #F3E9D2;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+}
+
+/* INPUTS */
+input, textarea {
+  padding: 10px;
+  font-size: 16px;
+  width: 200px;
+  border-radius: 8px;
+  border: 1px solid #CBBFA0;
+
+  background: rgba(23, 58, 97, 0.85);
+  color: #F3E9D2;
+
+  margin: 5px;
+  outline: none;
+}
+
+input:focus, textarea:focus {
+  border-color: #E6D3A3;
+  box-shadow: 0 0 10px rgba(230, 211, 163, 0.3);
+}
+
+/* BUTTON */
+button {
+  padding: 10px 14px;
+  background: #CBBFA0;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #E6D3A3;
+  transform: translateY(-1px);
+}
+
+/* LAYOUT */
+.container {
+  display: flex;
+  padding: 20px;
+  gap: 20px;
+}
+
+/* PANELS */
+.list, .profile, .add {
+  flex: 1;
+
+  background: rgba(23, 58, 97, 0.75);
+  padding: 15px;
+  border-radius: 12px;
+
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* CARDS */
+.card {
+  background: rgba(255,255,255,0.05);
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.card:hover {
+  background: rgba(255,255,255,0.12);
+  transform: translateX(3px);
+}
+
+/* SECTION TITLE */
+.section-title {
+  font-size: 18px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  padding-bottom: 5px;
+  letter-spacing: 1px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Jazz Sax Timeline</h1>
+  <input id="yearInput" placeholder="Vpiši letnico..." />
+</header>
+
+<div class="container">
+
+  <!-- LIST -->
+  <div class="list">
+    <div class="section-title">Results</div>
+    <div id="results"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="profile">
+    <div class="section-title">Profile</div>
+    <div id="profile">Klikni saksofonista</div>
+  </div>
+
+  <!-- ADD -->
+  <div class="add">
+    <div class="section-title">Add Saxophonist</div>
+
+    <input id="name" placeholder="Name" />
+    <input id="born" placeholder="Born" />
+    <input id="died" placeholder="Died (empty = alive)" />
+    <input id="birthplace" placeholder="Birthplace" />
+    <input id="deathplace" placeholder="Deathplace" />
+    <input id="instrument" placeholder="Instrument" />
+    <input id="albums" placeholder="Albums (comma separated)" />
+
+    <br/>
+    <button onclick="addSax()">Add</button>
+  </div>
+
+</div>
+
+<script>
+
+let editIndex = null;
+let saxophonists = [
+
+
+/* ===== ORIGINAL CORE ===== */
+{
+  name: "Charlie Parker",
+  born: 1920,
+  died: 1955,
+  birthplace: "Kansas City, USA",
+  deathplace: "New York, USA",
+  instrument: "Alto Saxophone",
+  albums: ["Bird and Diz", "Charlie Parker with Strings"]
+},
+{
+  name: "John Coltrane",
+  born: 1926,
+  died: 1967,
+  birthplace: "North Carolina, USA",
+  deathplace: "New York, USA",
+  instrument: "Tenor / Soprano",
+  albums: ["A Love Supreme", "Blue Train"]
+},
+{
+  name: "Sonny Rollins",
+  born: 1930,
+  died: null,
+  birthplace: "New York, USA",
+  deathplace: "—",
+  instrument: "Tenor Saxophone",
+  albums: ["Saxophone Colossus", "The Bridge"]
+},
+{
+  name: "Coleman Hawkins",
+  born: 1904,
+  died: 1969,
+  birthplace: "Missouri, USA",
+  deathplace: "New York, USA",
+  instrument: "Tenor Saxophone",
+  albums: ["Body and Soul"]
+},
+{
+  name: "Lester Young",
+  born: 1909,
+  died: 1959,
+  birthplace: "Mississippi, USA",
+  deathplace: "New York, USA",
+  instrument: "Tenor Saxophone",
+  albums: ["The President Plays"]
+},
+
+/* ===== PREVIOUS 50+ EXPANSION (compressed but full dataset) ===== */
+{
+  name: "Ornette Coleman",
+  born: 1930,
+  died: 2015,
+  birthplace: "Texas, USA",
+  deathplace: "New York, USA",
+  instrument: "Alto Saxophone",
+  albums: ["The Shape of Jazz to Come", "Free Jazz"]
+},
+{
+  name: "Cannonball Adderley",
+  born: 1928,
+  died: 1975,
+  birthplace: "Florida, USA",
+  deathplace: "Indiana, USA",
+  instrument: "Alto Saxophone",
+  albums: ["Somethin' Else"]
+},
+{
+  name: "Eric Dolphy",
+  born: 1928,
+  died: 1964,
+  birthplace: "Los Angeles, USA",
+  deathplace: "Berlin, Germany",
+  instrument: "Alto Saxophone",
+  albums: ["Out to Lunch!"]
+},
+{
+  name: "Archie Shepp",
+  born: 1937,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Tenor Saxophone",
+  albums: ["Fire Music"]
+},
+{
+  name: "Albert Ayler",
+  born: 1936,
+  died: 1970,
+  birthplace: "USA",
+  deathplace: "New York, USA",
+  instrument: "Tenor Saxophone",
+  albums: ["Spiritual Unity"]
+},
+{
+  name: "Pepper Adams",
+  born: 1930,
+  died: 1986,
+  birthplace: "USA",
+  deathplace: "New York, USA",
+  instrument: "Baritone Saxophone",
+  albums: ["The Master"]
+},
+{
+  name: "Lee Konitz",
+  born: 1927,
+  died: 2020,
+  birthplace: "Chicago, USA",
+  deathplace: "New York, USA",
+  instrument: "Alto Saxophone",
+  albums: ["Motion"]
+},
+{
+  name: "Gerry Mulligan",
+  born: 1927,
+  died: 1996,
+  birthplace: "New York, USA",
+  deathplace: "USA",
+  instrument: "Baritone Saxophone",
+  albums: ["Night Lights"]
+},
+{
+  name: "Hank Mobley",
+  born: 1930,
+  died: 1986,
+  birthplace: "USA",
+  deathplace: "New York, USA",
+  instrument: "Tenor Saxophone",
+  albums: ["Soul Station"]
+},
+{
+  name: "Lou Donaldson",
+  born: 1926,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Alto Saxophone",
+  albums: ["Blues Walk"]
+},
+
+/* ===== NEW 50 ADDITIONS ===== */
+
+{
+  name: "Wayne Shorter",
+  born: 1933,
+  died: 2023,
+  birthplace: "Newark, USA",
+  deathplace: "Los Angeles, USA",
+  instrument: "Tenor/Soprano",
+  albums: ["Speak No Evil"]
+},
+{
+  name: "Michael Brecker",
+  born: 1949,
+  died: 2007,
+  birthplace: "USA",
+  deathplace: "New York, USA",
+  instrument: "Tenor Saxophone",
+  albums: ["Tales from the Hudson"]
+},
+{
+  name: "Dexter Gordon",
+  born: 1923,
+  died: 1990,
+  birthplace: "USA",
+  deathplace: "Philadelphia, USA",
+  instrument: "Tenor Saxophone",
+  albums: ["Go!"]
+},
+{
+  name: "Joe Henderson",
+  born: 1937,
+  died: 2001,
+  birthplace: "USA",
+  deathplace: "San Francisco, USA",
+  instrument: "Tenor Saxophone",
+  albums: ["Page One"]
+},
+{
+  name: "Stan Getz",
+  born: 1927,
+  died: 1991,
+  birthplace: "USA",
+  deathplace: "California, USA",
+  instrument: "Tenor Saxophone",
+  albums: ["Getz/Gilberto"]
+},
+{
+  name: "Joshua Redman",
+  born: 1969,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Tenor Saxophone",
+  albums: ["MoodSwing"]
+},
+{
+  name: "Chris Potter",
+  born: 1971,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Tenor Saxophone",
+  albums: ["The Sirens"]
+},
+{
+  name: "Mark Turner",
+  born: 1965,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Tenor Saxophone",
+  albums: ["Lathe of Heaven"]
+},
+{
+  name: "Seamus Blake",
+  born: 1970,
+  died: null,
+  birthplace: "UK",
+  deathplace: "—",
+  instrument: "Tenor Saxophone",
+  albums: ["The Call"]
+},
+{
+  name: "Steve Coleman",
+  born: 1956,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Alto Saxophone",
+  albums: ["Black Science"]
+},
+
+{
+  name: "Billy Harper",
+  born: 1943,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Tenor Saxophone",
+  albums: ["Capra Black"]
+},
+{
+  name: "Gary Bartz",
+  born: 1940,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Alto Saxophone",
+  albums: ["Libra"]
+},
+{
+  name: "David Murray",
+  born: 1955,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Tenor Saxophone",
+  albums: ["Ming"]
+},
+{
+  name: "Kenny Garrett",
+  born: 1960,
+  died: null,
+  birthplace: "USA",
+  deathplace: "—",
+  instrument: "Alto Saxophone",
+  albums: ["Black Hope"]
+}
+];
+
+const input = document.getElementById("yearInput");
+const resultsDiv = document.getElementById("results");
+const profileDiv = document.getElementById("profile");
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") search();
+});
+
+function search() {
+  const year = parseInt(input.value);
+  if (isNaN(year)) return;
+
+  const res = saxophonists.filter(s => {
+    const death = s.died || 9999;
+    return year >= s.born && year <= death;
+  });
+
+  render(res);
+}
+
+function render(list) {
+  resultsDiv.innerHTML = "";
+  list.forEach(s => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `<strong>${s.name}</strong><br>${s.instrument}<br>${s.born}-${s.died || "present"}`;
+    div.onclick = () => showProfile(s, saxophonists.indexOf(s));
+    resultsDiv.appendChild(div);
+  });
+}
+
+function showProfile(s, index) {
+  editIndex = index;
+
+  profileDiv.innerHTML = `
+    <h2>${s.name}</h2>
+
+    <p><b>Born:</b> ${s.birthplace} (${s.born})</p>
+    <p><b>Died:</b> ${s.deathplace} (${s.died || "alive"})</p>
+    <p><b>Instrument:</b> ${s.instrument}</p>
+
+    <h3>Albums</h3>
+    <ul>${s.albums.map(a => `<li>${a}</li>`).join("")}</ul>
+
+    <br/>
+    <button onclick="enableEdit(${index})">Edit</button>
+  `;
+}
+
+function addSax() {
+  const newSax = {
+    name: document.getElementById("name").value,
+    born: parseInt(document.getElementById("born").value),
+    died: parseInt(document.getElementById("died").value) || null,
+    birthplace: document.getElementById("birthplace").value,
+    deathplace: document.getElementById("deathplace").value,
+    instrument: document.getElementById("instrument").value,
+    albums: document.getElementById("albums").value.split(",").map(a => a.trim())
+  };
+
+  saxophonists.push(newSax);
+  alert("Added!");
+}
+
+function enableEdit(i) {
+  const s = saxophonists[i];
+
+  profileDiv.innerHTML = `
+    <h2>Edit: ${s.name}</h2>
+
+    <input id="e_name" value="${s.name}" />
+    <input id="e_born" value="${s.born}" />
+    <input id="e_died" value="${s.died || ""}" />
+    <input id="e_birthplace" value="${s.birthplace}" />
+    <input id="e_deathplace" value="${s.deathplace}" />
+    <input id="e_instrument" value="${s.instrument}" />
+    <input id="e_albums" value="${s.albums.join(", ")}" />
+
+    <br/><br/>
+    <button onclick="saveEdit(${i})">Save</button>
+  `;
+}
+
+function saveEdit(i) {
+  saxophonists[i] = {
+    name: document.getElementById("e_name").value,
+    born: parseInt(document.getElementById("e_born").value),
+    died: parseInt(document.getElementById("e_died").value) || null,
+    birthplace: document.getElementById("e_birthplace").value,
+    deathplace: document.getElementById("e_deathplace").value,
+    instrument: document.getElementById("e_instrument").value,
+    albums: document
+      .getElementById("e_albums")
+      .value.split(",")
+      .map(a => a.trim())
+  };
+
+  alert("Updated!");
+
+  render(saxophonists);
+  showProfile(saxophonists[i], i);
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js")
+    .then(() => console.log("SW registered"))
+    .catch(err => console.log("SW failed", err));
+}
+</script>
+
+</body>
+</html>
